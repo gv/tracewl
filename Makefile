@@ -131,7 +131,7 @@ GCCVERSION := $(subst $(space),$(empty),$(GCCVERSION))
 GCCVERSION := $(shell expr `echo $(GCCVERSION)` | cut -b1-3)
 GE_49 := $(shell expr `echo $(GCCVERSION)` \>= 490)
 
-ccflags-y :=
+ccflags-y := -DBCMDBG -DBCMDBG_EXCLUDE_HW_TIMESTAMP
 
 ifeq ($(APIFINAL),CFG80211)
   ccflags-y += -DUSE_CFG80211
@@ -159,7 +159,17 @@ ifeq "$(GE_49)" "1"
 ccflags-y          += -Wno-date-time
 endif
 
-ldflags-y          := $(src)/lib/wlc_hybrid.o_shipped
+wlc_prepared.o : $(src)/lib/wlc_hybrid.o_shipped $(MAKEFILE_LIST)
+	objcopy $< $@ --globalize-symbol=wl_msg_level\
+		--globalize-symbol=wl_msg_level2\
+		--globalize-symbol=phyhal_msg_level\
+		--globalize-symbol=bcm_ether_atoe
+wl-objs += wlc_prepared.o
+
+# Shut up modpost
+Module.symvers: $(src)/lib/.wlc_prepared.o.cmd
+.wlc_prepared.o.cmd:
+	echo "# Fake" > $@
 
 KBASE              ?= /lib/modules/`uname -r`
 KBUILD_DIR         ?= $(KBASE)/build

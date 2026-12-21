@@ -45,11 +45,16 @@ extern int osl_printf(const char *fmt, ...);
 #endif
 
 #ifdef BCMDBG
+#define WL_ERROR_VAL		0x00000001
+#define WL_TRACE_VAL		0x00000002
 
 #define	WL_NONE(args)		do {if (wl_msg_level & 0) WL_PRINT(args);} while (0)
 
 #define	WL_ERROR(args)		do {if (wl_msg_level & WL_ERROR_VAL) WL_PRINT(args);} while (0)
 #define	WL_TRACE(args)		do {if (wl_msg_level & WL_TRACE_VAL) WL_PRINT(args);} while (0)
+#define	WL_INFORM(args)		do { WL_PRINT(args);} while (0)
+#define	WL_APSTA_UPDN(args)		do { WL_PRINT(args);} while (0)
+#define	WL_APSTA_RX(args)	 
 
 #else	
 

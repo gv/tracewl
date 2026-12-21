@@ -731,7 +731,11 @@ wl_attach(uint16 vendor, uint16 device, ulong regs,
 		goto fail;
 	}
 
-#ifdef BCMDBG
+	/*
+		wlc_dump_register is in wlc_hybrid.o_shipped and can be globalized.
+		Not doing that yet because I don't get any crashes
+	*/
+#ifdef BCMDBG_VG_DISABLED
 	wlc_dump_register(wl->pub, "wl", (dump_fn_t)wl_dump, (void *)wl);
 #endif
 
@@ -2438,7 +2442,8 @@ _wl_timer(wl_timer_t *t)
 			t->set = FALSE;
 
 		t->fn(t->arg);
-#ifdef BCMDBG
+		/* wlc_update_perf_stats not in wlc_hybrid.o_shipped */
+#ifdef BCMDBG_VG_DISABLED
 		wlc_update_perf_stats(wl->wlc, WLC_PERF_STATS_TMR_DPC);
 		t->ticks++;
 #endif
@@ -3520,3 +3525,4 @@ uint32 wl_pcie_bar1(struct wl_info *wl, uchar** addr)
 	*addr = wl->bar1_addr;
 	return (wl->bar1_size);
 }
+
